@@ -25,9 +25,9 @@ RUN chmod +x ./mvnw \
 COPY src/ src/
 
 RUN if [ -n "$MAVEN_PROFILE" ]; then \
-      bash ./mvnw -B -ntp -P"$MAVEN_PROFILE" clean package -DskipTests; \
+      bash ./mvnw -B -ntp -P"$MAVEN_PROFILE" clean verify; \
     else \
-      bash ./mvnw -B -ntp clean package -DskipTests; \
+      bash ./mvnw -B -ntp clean verify; \
     fi \
     && jar_file="$(find target -maxdepth 1 -type f -name '*.jar' ! -name '*.jar.original' -print -quit)" \
     && test -n "$jar_file" \
@@ -53,3 +53,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
     CMD curl --fail --silent --show-error http://localhost:8080/actuator/health/readiness || exit 1
 
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/application.jar"]
+
